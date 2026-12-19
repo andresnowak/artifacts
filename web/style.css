@@ -1,0 +1,184 @@
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/inter";
+
+/* Rex palette and reading typography from andresnowak.github.io. */
+:root,
+[data-theme="dark"] {
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo,
+    monospace;
+  --green: #50c994;
+  --purple: #b693f9;
+  --pink: #f68cb3;
+  --cyan: #5bcad7;
+
+  --radius-btn: 9px;
+
+  --bg: #0b0c0e;
+  --bg-elevated: #141519;
+  --bg-elevated-hover: #1b1d23;
+  --fg: #f4f5f7;
+  --fg-secondary: #c2c6d0;
+  --muted: #848996;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --accent: #669df6;
+  --accent-soft: rgba(102, 157, 246, 0.14);
+  --orange: #e67e51;
+}
+
+[data-theme="light"] {
+  --bg: #eceef2;
+  --bg-elevated: #ffffff;
+  --bg-elevated-hover: #f7f8fa;
+  --fg: #14161a;
+  --fg-secondary: #3c414d;
+  --muted: #656c7a;
+  --border: rgba(20, 22, 26, 0.1);
+  --border-strong: rgba(20, 22, 26, 0.24);
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --orange: #d95d2b;
+  --green: #168056;
+  --purple: #7841cf;
+  --pink: #cc367a;
+  --cyan: #168399;
+}
+
+:root { color-scheme: dark }
+[data-theme="light"] { color-scheme: light }
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  font: 12px/1.55 var(--font-mono);
+  color: var(--fg);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: color-mix(in srgb, var(--accent) 32%, transparent) }
+.app { height: 100dvh; display: flex; flex-direction: column }
+.toolbar, .controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 6px 12px; border-bottom: 1px solid var(--border);
+}
+.toolbar { background: var(--bg-elevated) }
+.toolbar strong { font-size: 14px; letter-spacing: -.025em; margin-right: auto }
+.toolbar select, .range select, :where(.toolbar,.controls,.notice,.plot-tools,.range) button {
+  color: var(--fg-secondary); background: var(--bg-elevated); font: inherit;
+  border: 1px solid var(--border-strong); border-radius: 6px;
+  padding: 4px 9px; cursor: pointer;
+}
+.toolbar select { max-width: min(45vw, 340px); height: 29px; color: var(--fg); background: var(--bg) }
+.toolbar select[aria-label=Export] { width: 82px }
+.toolbar select.theme { padding-inline: 5px; color: var(--fg-secondary) }
+:is(.toolbar,.controls,.notice,.plot-tools,.range) button:enabled:hover { background: var(--bg-elevated-hover); color: var(--fg) }
+:is(.toolbar,.controls,.notice,.plot-tools,.range) :disabled { opacity: .55; cursor: default }
+:is(.toolbar,.controls,.notice,.plot-tools,.range) :focus-visible, .chart summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+.controls { justify-content: space-between; min-height: 36px; padding-block: 4px }
+.status { color: var(--muted); overflow-wrap: anywhere }
+.status b { color: var(--fg-secondary); font-weight: 500 }
+.selection, .modes { display: flex; align-items: center; gap: 3px }
+.selection { color: var(--accent); font-size: 11px }
+.selection button { padding: 2px 6px }
+.modes { margin-left: auto }
+.modes button { font-size: 12px; text-transform: capitalize; padding: 3px 9px; background: transparent; border-color: transparent }
+:is(.modes,.plot-tools) button[aria-pressed=true] { color: var(--accent); background: var(--accent-soft) }
+.notice { margin: 0; padding: 8px 12px; overflow-wrap: anywhere }
+.notice[role=alert] { background: var(--accent-soft) }
+.notice button { margin-left: 6px }
+.editor { min-height: 0; flex: 1; background: var(--bg-elevated) }
+.note { display: grid; height: 100%; grid-template: minmax(0, 1fr) / minmax(0, 1fr) }
+.note.split { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.note > * {
+  margin: 0 auto; width: min(100%, 900px); min-height: 0; overflow: auto; padding: 14px clamp(12px, 2vw, 22px);
+  scrollbar-color: var(--border-strong) transparent; scrollbar-width: thin;
+}
+.note.split > * { padding: 11px clamp(10px, 1.55vw, 18px) }
+.note textarea { border: 0; background: transparent; outline: none; resize: none; font: 14px/1.55 var(--font-mono); color: var(--fg-secondary); caret-color: var(--accent) }
+.note.split article { border-left: 1px solid var(--border) }
+.hint { padding: 5px 12px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border) }
+.hint code { color: var(--fg-secondary); font: inherit }
+.note article {
+  font: 1rem/1.55 "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  color: var(--fg-secondary);
+  overflow-wrap: anywhere;
+}
+.note article :where(p, h1, h2, h3, h4, ul, ol, pre, blockquote, figure, hr) { margin: 0 }
+.note article > * + * { margin-top: .6rem }
+.note article > :first-child { margin-top: 0 }
+.note article :is(h1,h2,h3,h4) { color: var(--fg); letter-spacing: -.025em }
+.note article h1 { font-size: 1.9rem; line-height: 1.25; margin: 1.35rem 0 .5rem }
+.note article h2 {
+  font-size: 1.62rem; line-height: 1.3; margin: 1.15rem 0 .4rem;
+  padding-bottom: .2rem; border-bottom: 1px solid var(--border);
+}
+.note article h3 { font-size: 1.3rem; line-height: 1.35; letter-spacing: -.02em; margin: 1rem 0 .4rem }
+.note article h4 { font-size: 1.05rem; font-weight: 600; letter-spacing: -.01em; margin: .9rem 0 .3rem }
+.note article p { white-space: pre-line }
+.note article strong, .note article th, .chart figcaption { color: var(--fg); font-weight: 600 }
+.note article a { color: var(--fg); text-decoration-color: var(--accent); text-underline-offset: 4px }
+.note article a:hover, .chart summary { color: var(--accent) }
+.note article blockquote {
+  border-left: 2px solid var(--accent); background: var(--accent-soft); padding: .5rem .75rem;
+  border-radius: 0 var(--radius-btn) var(--radius-btn) 0; color: var(--fg); font-style: italic;
+}
+.note article :is(ul,ol) { padding-left: 1.35rem }
+.note article li + li { margin-top: .35rem }
+.note article :is(kbd,code,table) { font-family: var(--font-mono) }
+.note article code { font-size: .88em; color: var(--fg) }
+.note article :not(pre) > code { background: var(--bg); border: 1px solid var(--border); padding: .12rem .4rem; border-radius: 4px }
+.note article :is(pre, .katex-display) {
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-btn); overflow-x: auto;
+}
+.note article pre { padding: .65rem .8rem; font-size: .84rem; line-height: 1.6 }
+.note article .katex { white-space: normal; color: var(--fg); font-size: 1.02em }
+.note article .katex-display { padding: .45rem; margin: .6rem 0 }
+.note article hr { border: 0; border-top: 1px solid var(--border); margin: 1rem 0 }
+.table-wrap, .chart details { overflow-x: auto }
+.note article table { width: 100%; border-collapse: collapse; font-size: .86rem; margin: .25rem 0 }
+.note article :is(th,td) { border: 1px solid var(--border); padding: .32rem .6rem }
+.note article :is(th,td):not([align]) { text-align: left }
+.note article th { background: var(--bg) }
+.note article .chart :is(th,td):not(:first-child) { text-align: right }
+.chart {
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: 11px;
+  background: color-mix(in srgb, var(--bg) 50%, transparent); font: 12px/1.55 var(--font-mono);
+}
+.chart figcaption { font-size: 13px }
+.chart .plot { position: relative; height: clamp(185px, 24vh, 280px); margin: 0 -4px 4px }
+.chart summary { cursor: pointer; font-size: 11px }
+.chart summary span { float: right; color: var(--muted); cursor: default }
+.chart-head, .plot-tools, .range { display: flex; align-items: center; gap: 5px; flex-wrap: wrap }
+.chart-head { justify-content: space-between }
+.plot-tools button, .range :is(button,select) { font-size: 11px; padding: 3px 6px }
+.plot-tools button[aria-pressed=true] { border-color: var(--accent) }
+.plot canvas { cursor: crosshair; user-select: none }
+.plot-warning { font-size: 11px; color: var(--orange); margin-bottom: 4px }
+.note article:has(.dashboard) { width: min(100%, 1360px) }
+.dashboard, .dashboard-row { display: grid; gap: 8px }
+.dashboard-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)) }
+.dashboard-row:has(figure) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)) }
+.dashboard .chart { min-width: 0 }
+.range { font: 12px var(--font-mono); gap: 8px }
+.range select { max-width: 32% }
+.metric { display: grid; align-content: start; gap: 4px; color: var(--muted) }
+.metric strong { font-size: 1.3rem; letter-spacing: -.04em }
+.metric progress { width: 100%; height: 6px; accent-color: var(--accent) }
+
+
+@media (max-width: 900px) {
+  .note article h1 { font-size: 1.65rem }
+  .note article h2 { font-size: 1.36rem }
+}
+@media (max-width: 650px) {
+  .toolbar, .controls { padding-inline: 8px; gap: 4px }
+  .toolbar strong { display: none }
+  .toolbar select[aria-label=Artifact] { flex: 1; min-width: 80px; max-width: none }
+  .toolbar button, .toolbar select, .modes button { font-size: 11px; padding-inline: 5px }
+  .note.split { grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr) }
+  .note.split article { border: 0; border-top: 1px solid var(--border) }
+  .hint { font-size: 10px; padding: 7px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .note { animation: highlight .65s }
+  @keyframes highlight { from { background: var(--accent-soft) } to { background: transparent } }
+}
