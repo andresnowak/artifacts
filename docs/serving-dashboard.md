@@ -1,6 +1,8 @@
 # Inference benchmark
 
-Illustrative load test · same model, two serving configurations. Filter by concurrency to compare the runs.
+This example compares two ways to serve the same model. **Baseline** shows the reference configuration. **Batched** shows what happens when the server processes requests in groups.
+
+Change the **Concurrent requests** range to compare loads. The charts use sample data.
 
 ```dashboard
 {
@@ -16,9 +18,9 @@ Illustrative load test · same model, two serving configurations. Filter by conc
   },
   "rows": [
     [
-      {"type":"metric", "title":"Peak · baseline", "column":"Baseline", "stat":"max", "unit":" tok/s"},
-      {"type":"metric", "title":"Peak · batched", "column":"Batched", "stat":"max", "unit":" tok/s"},
-      {"type":"metric", "title":"Worst p95", "column":"p95", "stat":"max", "unit":" ms"},
+      {"type":"metric", "title":"Baseline peak", "column":"Baseline", "stat":"max", "unit":" tok/s"},
+      {"type":"metric", "title":"Batched peak", "column":"Batched", "stat":"max", "unit":" tok/s"},
+      {"type":"metric", "title":"Highest p95 latency", "column":"p95", "stat":"max", "unit":" ms"},
       {"type":"progress", "title":"Peak GPU load", "column":"GPU %", "stat":"max", "goal":100, "unit":"%"}
     ],
     [
@@ -30,10 +32,16 @@ Illustrative load test · same model, two serving configurations. Filter by conc
       {"type":"scatter", "logX":true, "title":"Failed requests", "columns":["Errors %"], "yLabel":"%"}
     ],
     [
-      {"type":"table", "title":"Measurements · rates in tokens/s, latencies in ms"}
+      {"type":"table", "title":"Throughput (tokens/s) and latency (ms)"}
     ]
   ]
 }
 ```
 
-**Where to stop:** Batched throughput peaks at 256 concurrent requests. Doubling concurrency again lowers throughput and more than doubles p95 latency.
+## How to read the results
+
+- **Throughput** is the number of tokens the server produces per second.
+- **p50** is the median response time. At **p95**, 95% of requests finish within the time shown.
+- **GPU utilization** and **failed requests** show percentages.
+
+In this example, batched throughput peaks at **3,072 tokens per second** with 256 concurrent requests. At 512 requests, throughput falls to 3,012 tokens per second. The p95 response time more than doubles, from 577 ms to 1,384 ms.

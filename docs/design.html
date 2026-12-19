@@ -2,53 +2,56 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Artifact primitives · Working notes</title>
+<title>Artifacts · Design notes</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#202d2b;font:16px/1.55 system-ui,sans-serif}main{max-width:720px;margin:auto;padding:clamp(20px,5vw,48px)}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header,small,code{font:13px/1.5 ui-monospace,monospace}header{border-bottom:1px solid #cdd5ce;padding-bottom:14px;color:#42605a}h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.12}h1{font-size:clamp(34px,6vw,52px);letter-spacing:-.04em;margin:28px 0 12px}h2{font-size:26px;margin:30px 0 12px}p{margin:8px 0 16px}small,aside{color:#526861}section{border:1px solid #ccd5ce;border-radius:12px;background:white;overflow:hidden;margin:20px 0}section>div{padding:14px 18px}section>.row{background:#eff3ee}#text{font:21px/1.5 Georgia,serif;padding:6px 0;margin:4px 0 10px}button{border:0;border-radius:6px;background:#17624e;color:white;padding:10px 14px;cursor:pointer;font:600 14px system-ui}button+button{background:transparent;color:#17624e}button:hover{filter:brightness(.85)}aside{font-size:14px;margin-top:12px}ul{padding-left:20px}li{margin:8px 0}code{background:#e6eee7;padding:3px 5px;border-radius:4px}#rev{color:#18614e}footer{border-top:1px solid #cdd5ce;margin-top:26px;padding-top:18px}
 a{color:#17624e;text-underline-offset:3px}#visual{margin-top:50px;padding-top:12px;min-height:100vh}.bar{display:grid;grid-template-columns:4.6em 1fr 3em;align-items:center;gap:12px;margin:8px 0;font-size:14px}.bar i{background:#2b826c;height:15px;border-radius:2px;transition:width .3s}.bar output{text-align:right;font-variant-numeric:tabular-nums}.cells{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cells label{font-size:13px}.cells input{width:100%;font:inherit;font-size:16px;background:#faf9f5;color:inherit;border:1px solid #bccac5;border-radius:5px;padding:6px}pre{background:#1d312e;color:#e0f5e7;border-radius:9px;padding:14px;font:14px/1.7 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}#views>div+div{border-top:1px solid #e0e8e4}#views strong{display:block;margin-bottom:10px}#visual h2{margin:16px 0}#visual h1{margin-top:18px}
 #a2ui{padding-top:14px;margin-top:36px;min-height:100vh}#a2ui h1{margin-top:18px}#scene{display:block;width:100%;background:radial-gradient(#cfdad5 1px,transparent 1px) 0 0/16px 16px;user-select:none}#scene text{font:17px system-ui;fill:#213630;text-anchor:middle;dominant-baseline:central}#scene rect{fill:#fffefa;stroke:#3f554e;stroke-width:1.6}#router{cursor:grab;touch-action:none}#router:active{cursor:grabbing}#router rect{fill:#d2f1df;stroke:#17624e}#router:focus-visible rect{stroke-width:4}#a2ui section aside{margin:0 18px 14px}.layers{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#cdd5ce}.layers>div{padding:15px;background:white}.layers p{font-size:15px;margin:5px 0 0}.layers .engine{grid-column:1/-1;background:#eff3ee}@media(max-width:490px){.layers{grid-template-columns:1fr}}
 </style>
 <main>
-<header><span>ARTIFACTS / WORKING NOTES</span><a href="#a2ui">03 · A2UI + CANVAS ↓</a><a href="#visual">02 · VISUALS ↓</a></header>
-<h1>One edit, one commit.</h1>
-<p>Humans and agents share a document or canvas. Each participant sends a change once. The viewer decides how to show it.</p>
+<header><span>ARTIFACTS / DESIGN NOTES</span><a href="#a2ui">03 · A2UI + CANVAS ↓</a><a href="#visual">02 · VISUALS ↓</a></header>
+<h1>Save an edit in one step</h1>
+<p>You and an agent can edit the same document or canvas. The agent sends a complete edit. Each browser decides how to display the change.</p>
+<aside>These examples run in your browser. They do not change your workspace. The last example shows a proposed design.</aside>
+<p>Click <b>Apply agent edit</b>. Then click <b>Replay animation</b> and check the revision number.</p>
 <section>
 <div class="row"><small>Document · Demo</small><code id="rev">Revision 42</code></div>
 <div><small>¶ 3 &nbsp; / &nbsp; Routing</small>
-<p id="text">The router picks experts for each token.</p>
+<p id="text">The router selects experts for each token.</p>
 <div class="row"><button id="apply">Apply agent edit</button><button id="reset">Reset</button></div>
 <aside id="status" role="status">Watch the revision number as the new text appears.</aside></div>
 </section>
-<h2>What we agreed on</h2>
+<h2>How the edit works</h2>
 <ul>
-<li><b>No harness dependency.</b> Any agent can participate without exposing its generation stream.</li>
-<li><b>Atomic writes.</b> Check the edit’s assumptions and apply all its operations together, or reject the whole edit.</li>
-<li><b>Local animation.</b> The new revision is available immediately. No reader sees a half-written sentence in shared state.</li>
+<li><b>Send one edit.</b> An agent with terminal access can submit an edit without a special plugin. It does not need to send text as it generates it.</li>
+<li><b>Check the revision.</b> The server checks the revision and each requested change. It saves all the changes together or rejects the entire edit.</li>
+<li><b>Animate the result in the browser.</b> Each reader gets the complete revision. Replaying the animation does not save another revision.</li>
 </ul>
-<footer><small>OPEN QUESTION / ADDRESSING</small>
-<h2>What does “this” point to?</h2>
-<p>You select a sentence. While the agent is thinking, someone inserts a paragraph above it. How should the agent find the same sentence and know whether it’s still safe to edit?</p></footer>
+<footer><small>OPEN QUESTION / SELECTIONS</small>
+<h2>Can an agent still find a sentence after an edit?</h2>
+<p>You select a sentence. Before the agent replies, someone adds a paragraph above it. The original selection expires. How could Artifacts find the same sentence and check whether the edit is still safe?</p></footer>
 <article id="visual">
-<header><a href="#">↑ 01 · SYNC</a><span>02 · VISUAL PRIMITIVES</span><a href="#a2ui">03 · A2UI + CANVAS ↓</a></header>
-<h1>One dataset, two views.</h1>
-<p>Change a token count. The chart and the table both refer to <code>routing</code>. Neither owns a copy of the data.</p>
+<header><a href="#">↑ 01 · SYNC</a><span>02 · CHARTS AND TABLES</span><a href="#a2ui">03 · A2UI + CANVAS ↓</a></header>
+<h1>Use the same data in a chart and a table</h1>
+<p>Change a number in the table. The chart updates because both views read the same list of token counts, <code>routing</code>.</p>
 <section><div class="row"><small>EXPERT ROUTING · SAMPLE DATA</small><button id="swap">Swap views</button></div><div id="views"></div></section>
 <small>VIEW DESCRIPTION · PSEUDOCODE</small>
 <pre id="spec"></pre>
-<aside>The workspace already has the dataset. The renderer handles layout, input controls and transitions. Swapping the views changes only their order.</aside>
+<aside>Click <b>Swap views</b> to change the order of the chart and table. The data stays the same. The browser handles the layout, controls, and animation.</aside>
 <footer><small>REFERENCE LIBRARIES</small><p><a href="https://github.com/openai/apps-sdk-ui">Apps SDK UI</a> · React components<br><a href="https://github.com/vercel-labs/json-render">json-render</a> · component catalogs and actions<br><a href="https://github.com/thesysdev/openui">OpenUI</a> · compact interface language</p></footer>
 </article>
 <article id="a2ui">
 <header><a href="#visual">↑ 02 · VISUALS</a><span>03 · A2UI + CANVAS</span></header>
-<h1>Two editors, one workspace.</h1>
-<p>Use <a href="https://a2ui.org/specification/v1.0-a2ui/">A2UI</a> to describe reusable views. Give our <a href="https://github.com/excalidraw/excalidraw">Excalidraw</a> canvas its own editor so people can draw freely and agents can edit individual shapes.</p>
+<h1>Connect two editors to one workspace</h1>
+<p><b>Proposal:</b> Use <a href="https://a2ui.org/specification/v1.0-a2ui/">A2UI</a> to describe reusable views. Keep a separate <a href="https://github.com/excalidraw/excalidraw">Excalidraw</a> editor so you can draw freely and an agent can edit individual shapes.</p>
 <section class="layers" aria-label="Proposed architecture">
-<div><small>01 / A2UI VIEW</small><p>Compose rows, tabs and controls from a catalog. Bind a chart and table to the same data.</p></div>
-<div><small>02 / EXCALIDRAW CANVAS</small><p>Draw, move and connect elements. A custom canvas component can open the same scene inside an A2UI view.</p></div>
-<div class="engine"><strong>Shared artifact engine</strong><p>Owns the data and scene, checks revisions, commits edits atomically and broadcasts changes to all participants.</p></div>
+<div><small>01 / A2UI VIEW</small><p>Choose rows, tabs, and controls from a list of components. Connect a chart and a table to the same data.</p></div>
+<div><small>02 / EXCALIDRAW CANVAS</small><p>Draw, move, and connect shapes. A canvas component could also show the same drawing in an A2UI view.</p></div>
+<div class="engine"><strong>Shared artifact engine</strong><p>The engine would store the data and drawing. It would check revisions, save each complete edit, and notify all participants.</p></div>
 </section>
-<h2>Move a shape. Keep its identity.</h2>
-<p>Drag the green router or focus it and use the arrow keys. Then let the agent change its label without moving it.</p>
+<h2>Move a shape without changing its ID</h2>
+<p>Drag the green router. To use the keyboard, press Tab until the router has focus. Then press the arrow keys to move it.</p>
+<p>Click <b>Apply agent rename</b>. The label changes, but the router and its arrows stay in place.</p>
 <section>
 <div class="row"><small>SCENE · INTERACTION MOCKUP</small><code id="address">router · 260, 100</code></div>
 <svg id="scene" viewBox="0 0 520 200" aria-label="Routing diagram mockup">
@@ -62,22 +65,22 @@ a{color:#17624e;text-underline-offset:3px}#visual{margin-top:50px;padding-top:12
 <div class="row"><button id="rename">Apply agent rename</button><button id="restore">Reset scene</button></div>
 <aside id="sceneStatus" role="status">Target: router.label. The position and arrows stay intact.</aside>
 </section>
-<h2>Where the edit happens</h2>
-<p>During a drag, preview the position locally. On release, submit one move. A rename targets the same element ID but a different property. If the element was deleted, reject the edit rather than recreating it.</p>
-<p>A2UI bindings update the local view. They don’t synchronize other participants. Shared changes go through the engine, and each viewer animates the committed result.</p>
-<footer><small>PROPOSED CATALOG · ILLUSTRATIVE EXPRESS SYNTAX</small>
+<h2>How the proposed editor would save changes</h2>
+<p>While you drag a shape, the browser shows its new position. When you release it, the browser sends one move to the engine. An agent can use the same shape ID to change only the label. If someone deletes the shape first, the engine rejects the edit.</p>
+<p>A2UI updates the view in one browser. To share a change, the browser sends it to the engine. Each browser can then animate the saved result.</p>
+<footer><small>PROPOSED COMPONENTS · EXPRESS EXAMPLE</small>
 <pre>root = Column([
   ExcalidrawCanvas(scene = $/sceneId),
   DataTable(rows = $/routing)
 ])</pre>
-<p><code>Column</code> is standard. We supply <code>ExcalidrawCanvas</code> and <code>DataTable</code>. The agent references an existing scene instead of sending its shapes again.</p>
-<aside>This page uses a local SVG mockup, not a running A2UI or Excalidraw integration.</aside></footer>
+<p>A2UI provides <code>Column</code>. We would add <code>ExcalidrawCanvas</code> and <code>DataTable</code>. The agent could refer to a saved drawing by ID instead of sending every shape again.</p>
+<aside>This example uses an SVG drawing. It does not run A2UI or Excalidraw.</aside></footer>
 </article>
 </main>
 <script>
 const el=id=>document.getElementById(id);
 const original={revision:42,text:el('text').textContent};
-const revised={revision:43,text:'For each token, the router scores the available experts and sends the token to the two with the highest scores.'};
+const revised={revision:43,text:'The router scores each available expert for a token. It sends the token to the two experts with the highest scores.'};
 let state=original,animation;
 function show(next,animate){
   animation?.cancel();
@@ -85,7 +88,7 @@ function show(next,animate){
   el('rev').textContent=`Revision ${state.revision}`;
   el('text').textContent=state.text;
   el('apply').textContent=state===original?'Apply agent edit':'Replay animation';
-  el('status').textContent=state===original?'Watch the revision number as the new text appears.':'Revision 43 is committed. Replaying the animation sends no new edit.';
+  el('status').textContent=state===original?'Watch the revision number as the new text appears.':'The revision is now 43. Replaying the animation does not change it.';
   if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     animation=el('text').animate([{clipPath:'inset(0 0 100% 0)',background:'#cbeedc'},{clipPath:'inset(0)',background:'#cbeedc',offset:.72},{clipPath:'inset(0)',background:'transparent'}],1700);
   }

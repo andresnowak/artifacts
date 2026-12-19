@@ -20,11 +20,15 @@ artifact replace ID BASE 'find' 'replacement'
 artifact edit ID BASE < edits.json
 artifact history ID
 
-import accepts .md and .excalidraw; omit BASE to create a new artifact.
-export to .html for an offline interactive viewer, or omit the extension for source.
-Existing files are never overwritten.
-write accepts plain text; scene accepts an Excalidraw scene object.
-edit accepts a JSON array of {find,replace} pairs. Set ARTIFACT_ACTOR for attribution.`;
+Use import with a .md or .excalidraw file. Omit BASE to create an artifact.
+To update an artifact, set BASE to the revision you read.
+Use the .html extension to export an offline viewer. Omit the extension
+to export the source file. Export never overwrites an existing file.
+
+Run selection to get the TOKEN for apply. Use --style for canvas colors.
+Use write for plain text and scene for an Excalidraw scene in JSON.
+For edit, supply a JSON array of {find,replace} pairs.
+Set ARTIFACT_ACTOR to record a name with each edit.`;
 
 async function main() {
   if (!command || ['help', '--help'].includes(command)) return console.log(help);

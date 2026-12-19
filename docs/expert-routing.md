@@ -1,10 +1,12 @@
-# When experts get too many tokens
+# Why a router can drop assignments when experts have free slots
 
-A mixture-of-experts layer can have enough room for every token and still drop work. In this example, **192 assignments overflow** even with 25% spare capacity across the layer.
+In a mixture-of-experts layer, a router selects which experts process each token. Each token sent to one expert counts as one **assignment**.
 
-## Where the work goes
+In this example, the router assigns each of 1,024 tokens to two of eight experts. The experts have 2,560 slots for 2,048 assignments. Yet **192 assignments exceed the limit** because the router sends too many tokens to two experts.
 
-Take 1,024 tokens and eight experts. Each token chooses two different experts. That gives us 2,048 assignments. The bars compare two illustrative ways of routing the same batch.
+## Compare two ways to route the same batch
+
+The chart shows how many assignments each expert receives. The skewed pattern sends more work to the first few experts. The balanced pattern distributes the work more evenly.
 
 ```chart
 {
@@ -18,31 +20,37 @@ Take 1,024 tokens and eight experts. Each token chooses two different experts. T
 }
 ```
 
-*Hover to compare counts. Click a legend label to hide a series.*
+*Move the pointer over a bar to compare counts. Click a series name in the legend to hide or show it.*
 
-With a limit of **320 assignments per expert**, E1 is over by 128 and E2 by 64. Meanwhile, E8 has 224 empty slots. Those slots cannot help E1 unless the router changes its choices.
+Each expert can process **320 assignments**. With skewed routing, E1 receives 448 assignments, or 128 above the limit. E2 receives 384, or 64 above the limit.
+
+E8 still has 224 free slots. To use those slots, the router would have to send some assignments to E8 instead.
 
 ## How much capacity is enough?
 
-For $T$ tokens, $E$ experts and $k$ choices per token, the average load is $kT/E$. A capacity factor $\alpha$ gives each expert this many slots:
+Let $T$ be the number of tokens, $E$ the number of experts, and $k$ the number of experts per token. The average load is $kT/E$ assignments per expert.
+
+Multiply the average load by the capacity factor $\alpha$ and round up to get the limit $C$. Here, a factor of 1.25 gives each expert 25% more slots than the average load:
 
 $$
 C = \left\lceil \alpha \frac{kT}{E} \right\rceil
   = \left\lceil 1.25 \cdot \frac{2 \cdot 1024}{8} \right\rceil = 320.
 $$
 
-If each expert receives $n_i$ assignments and there is no rerouting, only the excess above $C$ counts as overflow:
+Expert $i$ receives $n_i$ assignments. If the router does not reroute any assignments, it drops each assignment above the limit. The total number of dropped assignments is:
 
 $$
 D(C) = \sum_{i=1}^{E}\max(0, n_i - C).
 $$
 
-The next plot holds both routing patterns fixed and varies the limit. Each point is computed from the counts above.
+The next chart shows how the number of dropped assignments changes as the limit increases. The assignment counts for each expert stay the same.
 
 ```chart
 {
   "type": "line",
-  "title": "Overflow assignments by per-expert capacity",
+  "title": "Dropped assignments by capacity",
+  "xLabel": "Slots per expert",
+  "yLabel": "Dropped assignments",
   "labels": [224, 256, 288, 320, 352, 384, 416, 448],
   "series": {
     "Skewed": [512, 384, 288, 192, 128, 64, 32, 0],
@@ -51,27 +59,27 @@ The next plot holds both routing patterns fixed and varies the limit. Each point
 }
 ```
 
-The balanced curve reaches zero at **288 slots**. The skewed curve needs **448**. Raising the limit for every expert to accommodate one busy expert is expensive.
+With balanced routing, **288 slots per expert** are enough to process all assignments. With skewed routing, E1 receives 448 assignments. If every expert has the same limit, you must set it to **448 slots**.
 
-## Same batch, different outcomes
+## Compare the results
 
 | Metric | Skewed | Balanced |
 | :--- | ---: | ---: |
-| Mean assignments | 256 | 256 |
-| Peak assignments | 448 | 288 |
-| Overflow at 320 | 192 | 0 |
-| Share dropped | 9.38% | 0% |
-| Slots needed for zero overflow¹ | 3,584 | 2,304 |
+| Average assignments per expert | 256 | 256 |
+| Assignments to the busiest expert | 448 | 288 |
+| Assignments dropped at a limit of 320 | 192 | 0 |
+| Percentage of assignments dropped at 320 | 9.38% | 0% |
+| Total slots needed to process all assignments¹ | 3,584 | 2,304 |
 
-¹ With a uniform capacity across all eight experts. Overflow counts **assignments**, not distinct tokens. A token might lose one assignment and still be processed by its other expert.
+¹ All eight experts have the same limit. The table counts **assignments**, not individual tokens. If the router drops one assignment, the other expert can still process that token.
 
-> **Takeaway:** Check the busiest expert before allocating more capacity. Here, balancing the load eliminates overflow at the original limit and saves 1,280 slots compared with provisioning for the skewed peak.
+> **Check the busiest expert before you increase capacity.** At the original limit of 320, balanced routing drops no assignments. At the minimum limits of 288 and 448, balanced routing needs 1,280 fewer slots across the eight experts.
 
-These are constructed counts, not training measurements. To choose a real router, also measure model quality, latency and the cost of moving tokens between devices.
+This example uses sample data. Before you choose a router, also measure model quality, latency, and the cost of moving tokens between devices.
 
 ---
 
-### Reproduce the curve
+### Calculate the dropped assignments for skewed routing
 
 ```python
 loads = [448, 384, 320, 256, 224, 192, 128, 96]
