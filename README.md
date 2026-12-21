@@ -28,6 +28,8 @@ To start the server again later, run `pnpm start` in the `artifacts` folder.
 - To write a note or report, click **+ Document**. Select **Split** to see the Markdown and the formatted page side by side.
 - To draw a diagram, click **+ Canvas**. Artifacts opens a blank Excalidraw canvas.
 
+To add a diagram to a document, use a [Mermaid block](docs/reference.md#diagrams-and-images). You can also paste an image into **Write** or the Markdown side of **Split**.
+
 Artifacts saves your changes automatically. Wait for **Saved** before you close the browser tab.
 
 If another user or agent saves a newer version, Artifacts keeps your draft. Click **Save as a copy** to keep both versions.

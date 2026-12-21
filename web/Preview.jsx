@@ -3,6 +3,8 @@ import Markdown from 'react-markdown';
 import gfm from 'remark-gfm';
 import ChartBlock from './Chart.jsx';
 import Dashboard from './Dashboard.jsx';
+import Mermaid from './Mermaid.jsx';
+import { imageTags, Picture, previewURL } from './Images.jsx';
 import math from 'remark-math';
 import katex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
@@ -30,20 +32,23 @@ const Visual = memo(function Visual({ kind, source }) {
 
 function CodeBlock({ node, children }) {
   const code = node.children[0];
+  if (code?.properties?.className?.some(name => name.toLowerCase() === 'language-mermaid')) {
+    return <Mermaid source={code.children[0]?.value ?? ''} />;
+  }
   const kind = ['chart', 'dashboard'].find(name => code?.properties?.className?.includes('language-' + name));
   if (kind) return <Visual kind={kind} source={code.children[0]?.value ?? ''} />;
   return <pre>{children}</pre>;
 }
 
 const remarkPlugins = [math, displayEquations, gfm];
-const rehypePlugins = [[katex, { trust: false, maxSize: 20 }]];
+const rehypePlugins = [imageTags, [katex, { trust: false, maxSize: 20 }]];
 
 export default memo(function Preview({ text }) {
   return <Markdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins}
-    skipHtml components={{
+    skipHtml urlTransform={previewURL} components={{
       pre: CodeBlock,
       table: ({ children }) => <div className="table-wrap"><table>{children}</table></div>,
-      img: ({ alt }) => alt,
+      img: Picture,
       a: ({ href, children }) => <a href={href} target="_blank" rel="noreferrer">{children}</a>,
     }}>{text}</Markdown>;
 });

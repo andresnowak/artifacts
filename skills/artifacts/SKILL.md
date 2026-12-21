@@ -1,6 +1,6 @@
 ---
 name: artifacts
-description: Use the local Artifacts app to create or edit Markdown documents, charts, dashboards, and Excalidraw drawings. Use when the user refers to a selection in Artifacts or wants an offline HTML export.
+description: Use the local Artifacts app to create or edit Markdown documents, Mermaid diagrams, images, charts, dashboards, and Excalidraw drawings. Use when the user refers to a selection in Artifacts or wants an offline HTML export.
 ---
 
 # Artifacts
@@ -33,6 +33,8 @@ If the token expires, check the selection again. For a read-only preview selecti
 ```
 
 Use the revision you just read. If it changes, read the latest version and review the edit before you retry. Never edit the workspace database directly.
+
+Use fenced `mermaid` blocks for inline flowcharts and sequence diagrams. Use Excalidraw for freehand drawings. For offline images, embed image data in Markdown instead of linking to files or websites.
 
 Use fenced `chart` or `dashboard` blocks for plots. See `docs/serving-dashboard.md` for an example and `docs/reference.md` for the full syntax. Use absolute paths for files outside the repository.
 

@@ -77,6 +77,24 @@ Each item on the dashboard is a **tile**. Each list inside `rows` defines one ro
 
 The range applies to all tiles. Zoom applies only to the chart you select. Changing the range, zoom, or scale does not save a new revision.
 
+### Diagrams and images
+
+Paste this block into **Write**. Select **Split** to see the sequence diagram next to its source.
+
+````markdown
+```mermaid
+sequenceDiagram
+    CPU->>GPU: Send batch 1
+    GPU-->>CPU: Release buffer A
+```
+````
+
+For a flowchart, start the block with `flowchart LR` instead of `sequenceDiagram`. See [the buffer example](ping-pong.md) for both diagrams. To draw or move shapes by hand, use **+ Canvas** instead.
+
+To include an image in an offline export, paste the image into the Markdown editor. Artifacts inserts the image data into the document. The complete save request must fit within 8 MiB.
+
+You can also use `![Description](https://example.org/plot.png)` or a single `<img src="https://example.org/plot.png" alt="Description">` tag. Click **Load** to contact the image host. Artifacts does not download linked images when you export. It does not read image files from paths on your computer.
+
 ### Equations and tables
 
 - To put an equation in a sentence, use `$x^2$`.

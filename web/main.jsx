@@ -1,7 +1,7 @@
 import React, { lazy, Suspense, useCallback, useDeferredValue, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Workspace } from './Workspace.jsx';
-import { client, createArtifact, formatArtifact, formatHTML, parseArtifact, validId } from '../exchange.js';
+import { MAX_BYTES, client, createArtifact, formatArtifact, formatHTML, parseArtifact, validId } from '../exchange.js';
 import './style.css';
 
 window.EXCALIDRAW_ASSET_PATH = '/';
@@ -55,6 +55,29 @@ function Selection({ head, selection, setSelection, paused }) {
 
 function Note({ mode, text, onEdit, onSelect }) {
   const preview = useDeferredValue(text);
+  function pasteImage(event) {
+    const file = event.clipboardData.files[0];
+    if (!file?.type.startsWith('image/')) return;
+    event.preventDefault();
+    const input = event.currentTarget;
+    const { selectionStart, selectionEnd, value } = input;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (!input.isConnected || input.value !== value) return;
+      const image = '![Image](' + reader.result + ')';
+      const next = value.slice(0, selectionStart) + image + value.slice(selectionEnd);
+      if (new Blob([JSON.stringify(next)]).size > MAX_BYTES - 256) {
+        return alert('This image would exceed the 8 MiB save limit.');
+      }
+      onSelect(null);
+      onEdit(next);
+      requestAnimationFrame(() => {
+        const end = selectionStart + image.length;
+        if (input.value === next) input.setSelectionRange(end, end);
+      });
+    };
+    reader.readAsDataURL(file);
+  }
   function selectSource({ currentTarget: input }) {
     if (input.selectionStart === input.selectionEnd) return onSelect(null);
     // Textareas normalize CRLF to LF, but imported Markdown preserves original bytes.
@@ -75,7 +98,7 @@ function Note({ mode, text, onEdit, onSelect }) {
   return <div className={'note ' + mode}>
     {mode !== 'preview' && <textarea aria-label="Document" value={text}
       placeholder="Write Markdown here. Try $x^2$ or $$E = mc^2$$."
-      onSelect={selectSource} onChange={e => { onSelect(null); onEdit(e.target.value); }} />}
+      onPaste={pasteImage} onSelect={selectSource} onChange={e => { onSelect(null); onEdit(e.target.value); }} />}
     {mode !== 'write' && <article aria-label="Preview" onPointerUp={selectPreview} onKeyUp={selectPreview}>
       <Suspense fallback="Loading math…">
         <Preview text={preview} />

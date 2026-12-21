@@ -26,6 +26,24 @@ test('HTML embeds only the selected content as inert JSON, without deleted shape
   assert.deepEqual(JSON.parse(board.text).value, { elements: [value.elements[1]], files: {}, appState: {} });
 });
 
+test('offline documents include Mermaid only for diagram blocks and keep the source inert', async t => {
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async path => {
+    requests.push(path);
+    return new Response(path.endsWith('.js') ? 'engine();' : '<!--DIAGRAMS-->ARTIFACT_DATA');
+  });
+  const note = { id: 'sample', kind: 'document', value: 'How to use Mermaid' };
+  await formatHTML(note);
+  assert.deepEqual(requests, ['/viewer-document.html']);
+  for (const fence of ['```mermaid', '~~~ Mermaid']) {
+    const value = fence + '\\nflowchart LR\\nA --> B\\n' + fence.slice(0, 3) + '\\n</script>';
+    const { text } = await formatHTML({ ...note, value });
+    assert.equal(requests.at(-1), '/mermaid.min.js');
+    assert.match(text, /id="mermaid-source">engine\(\);<\/script>/);
+    assert.equal(JSON.parse(text.split('</script>')[1]).value, value);
+  }
+});
+
 test('canvas exchange keeps embedded images and scene settings in standard Excalidraw JSON', () => {
   const value = {
     elements: [{ id: 'photo', type: 'image', fileId: 'a', x: 3 }],

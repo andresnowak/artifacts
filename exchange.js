@@ -61,6 +61,13 @@ export async function formatHTML({ id, kind, value }, origin = '') {
   if (kind === 'canvas' && !value.elements.some(el => /[^\u0000-\u2dff]/u.test(el.text ?? el.name ?? ''))) {
     template = template.replaceAll(/data:font\/woff2;family=Xiaolai;base64,[\w+/=]+/g, 'local:');
   }
+  // Keep the diagram engine out of ordinary document exports.
+  if (kind === 'document' && /(?:`{3,}|~{3,})[ \t]*mermaid\b/i.test(value)) {
+    const engine = await fetch(origin + '/mermaid.min.js');
+    if (!engine.ok) throw new Error('Missing Mermaid renderer. Run pnpm build first.');
+    const code = (await engine.text()).replaceAll(/<\/script/gi, '<\\/script');
+    template = template.replace('<!--DIAGRAMS-->', () => '<script type="text/plain" id="mermaid-source">' + code + '</script>');
+  }
   // Only the selected content goes into the inert JSON block, never a script or the workspace.
   const data = JSON.stringify({ id, kind, value }).replaceAll('<', '\\u003c');
   return { filename: id + '.html', text: template.replace('ARTIFACT_DATA', () => data) };

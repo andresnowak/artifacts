@@ -114,6 +114,10 @@ body {
 .note article h3 { font-size: 1.3rem; line-height: 1.35; letter-spacing: -.02em; margin: 1rem 0 .4rem }
 .note article h4 { font-size: 1.05rem; font-weight: 600; letter-spacing: -.01em; margin: .9rem 0 .3rem }
 .note article p { white-space: pre-line }
+.note-image, .diagram img { max-width: 100%; height: auto; vertical-align: middle }
+.diagram img { display: block; width: 100%; max-height: 75vh; object-fit: contain }
+.diagram summary, .load-image { color: var(--accent); cursor: pointer; font: 12px var(--font-mono) }
+.load-image { background: var(--bg); border: 1px solid var(--border-strong); padding: 5px 8px; border-radius: 6px }
 .note article strong, .note article th, .chart figcaption { color: var(--fg); font-weight: 600 }
 .note article a { color: var(--fg); text-decoration-color: var(--accent); text-underline-offset: 4px }
 .note article a:hover, .chart summary { color: var(--accent) }
