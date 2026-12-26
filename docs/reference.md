@@ -100,7 +100,10 @@ You can also use `![Description](https://example.org/plot.png)` or a single `<im
 - To put an equation in a sentence, use `$x^2$`.
 - To center an equation, put `$$E = mc^2$$` in a separate paragraph.
 - For an equation that spans several lines, put each `$$` on a line of its own.
-- For tables, use GitHub-style Markdown.
+- For tables, use GitHub-style Markdown. For a line break inside a cell, use `<br>`.
+- A single newline in a paragraph acts like a space. End a line with two spaces or `<br>` for a hard break.
+- You can use basic HTML such as `<sub>`, `<sup>`, `<details>`, and `<table>`. Artifacts filters HTML and removes scripts and custom styles. Put HTML examples in code fences to show the source.
+- To write a literal dollar sign near math, escape it as `\$`.
 
 ## Agent commands
 
@@ -230,6 +233,7 @@ Add `.artifacts/` to the project's `.gitignore`. Changes in the workspace do not
 | `pnpm build` | Rebuild the app and offline viewers after client changes. Reload the browser afterward. |
 | `pnpm start` | Start the server using the existing build. |
 | `pnpm test` | Run the automated tests. |
+| `pnpm test:render` | Build and check the preview and offline export in Chromium at three widths. Run `pnpm exec playwright install chromium --only-shell` once first. |
 | `PORT` | Change the default port (4317). Set it for both server and CLI. Use a different port for each running workspace. |
 | `ARTIFACT_ACTOR` | Set the name that appears in the history for command-line edits. The default is `agent`. |
 
